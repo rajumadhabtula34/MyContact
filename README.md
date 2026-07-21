@@ -1,121 +1,114 @@
-# UC4 – Create Contact
+# UC12 – Apply Tags to Contacts
 
 ## Objective
 
-Implement the **Create Contact** feature for the MyContacts App.
+Implement the **Apply Tags to Contacts** feature using the **Chain of Responsibility Pattern**.
 
-A logged-in user can create contacts by providing details such as name, phone number, email, and contact type. Depending on the selected type, the application creates either a **Person** or an **Organization** contact. Contact creation is implemented using the **Builder Pattern** and **Factory Pattern** to promote flexibility and maintainability.
+This use case allows users to assign tags (such as **Work**, **Family**, or **Friends**) to contacts. Before a tag is applied, the request passes through a chain of handlers that validate the contact and the tag, ensuring that only valid requests are processed.
 
 ---
 
 # Features
 
-* Create a new contact
-* Support Person contacts
-* Support Organization contacts
-* Builder-based object creation
-* Factory-based contact instantiation
-* Store contacts using `ArrayList`
+* Apply tags to contacts
+* Validate contact before applying a tag
+* Validate tag before applying
+* Modular request processing using handlers
+* Reusable validation logic
 
 ---
 
 # OOP Concepts Used
 
-## Encapsulation
-
-The `Contact` class encapsulates contact information.
-
-```java
-private String name;
-private String phone;
-private String email;
-```
-
-Access is provided through getters and setters.
-
----
-
 ## Abstraction
 
-`Contact` is declared as an abstract class because a generic contact should not be instantiated directly.
+The abstract `Handler` class defines a common contract for all request handlers.
 
 ```java
-public abstract class Contact
-```
+public abstract class Handler {
 
-Only subclasses such as `Person` and `Organization` are created.
+    protected Handler next;
+
+    public void setNext(Handler next) {
+        this.next = next;
+    }
+
+    public abstract void handle(Contact contact, Tag tag);
+}
+```
 
 ---
 
 ## Inheritance
 
-`Person` and `Organization` inherit from the `Contact` class.
+Each handler extends the `Handler` class.
 
-```text
-            Contact
-           /       \
-      Person   Organization
-```
+Examples:
 
-This avoids duplicate code and allows specialization.
+* `ContactValidationHandler`
+* `TagValidationHandler`
+* `ApplyTagHandler`
 
 ---
 
 ## Polymorphism
 
-A parent reference stores child objects.
+All handlers are executed through the common `Handler` reference.
 
 ```java
-Contact contact = ContactFactory.createContact(...);
+Handler handler = new ContactValidationHandler();
 ```
 
-The application works with the `Contact` type regardless of the concrete implementation.
+The application can process different handlers without knowing their implementation.
 
 ---
 
-# Design Patterns Used
+## Encapsulation
 
-## Builder Pattern
+Each handler is responsible for only one task:
 
-The Builder Pattern constructs a contact object step by step.
+* Contact validation
+* Tag validation
+* Applying the tag
 
-```java
-Contact contact = new ContactBuilder()
-        .setName(name)
-        .setPhone(phone)
-        .setEmail(email)
-        .build(type);
-```
-
-### Benefits
-
-* Improves readability
-* Supports optional fields
-* Eliminates large constructors
-* Enables method chaining
+This follows the **Single Responsibility Principle (SRP)**.
 
 ---
 
-## Factory Pattern
+# Design Pattern Used
 
-The Factory Pattern decides which contact object to create.
+## Chain of Responsibility Pattern
 
-```java
-Contact contact =
-    ContactFactory.createContact(
-        type,
-        name,
-        phone,
-        email);
+The request is passed through a sequence of handlers.
+
+```text
+ContactTagService
+        │
+        ▼
+ContactValidationHandler
+        │
+        ▼
+TagValidationHandler
+        │
+        ▼
+ApplyTagHandler
 ```
 
-The client code does not directly instantiate `Person` or `Organization`.
+Each handler decides whether to:
 
-### Benefits
+* Process the request
+* Pass it to the next handler
+* Stop the chain if validation fails
 
-* Centralizes object creation
-* Eliminates duplicate object creation logic
-* Makes it easy to add new contact types in the future
+---
+
+# Benefits of Chain of Responsibility
+
+* Separates validation logic into independent classes
+* Easy to add new handlers
+* Reduces coupling between components
+* Follows the Open/Closed Principle
+* Improves code maintainability
 
 ---
 
@@ -124,25 +117,21 @@ The client code does not directly instantiate `Person` or `Organization`.
 * Abstract Classes
 * Inheritance
 * Polymorphism
-* ArrayList
-* Scanner
-* Method Chaining
-* Builder Pattern
-* Factory Pattern
+* Object Composition
+* Method Overriding
 
 ---
 
 # Project Structure
 
 ```text
-uc4_create_contact/
+com.mycontacts.uc12
 │
-├── Contact.java
-├── Person.java
-├── Organization.java
-├── ContactBuilder.java
-├── ContactFactory.java
-├── ContactService.java
+├── Handler.java
+├── ContactValidationHandler.java
+├── TagValidationHandler.java
+├── ApplyTagHandler.java
+├── ContactTagService.java
 └── Main.java
 ```
 
@@ -154,28 +143,28 @@ uc4_create_contact/
 Start
    │
    ▼
-Read Contact Details
-(Name, Phone, Email)
+Create Contact
    │
    ▼
-Choose Contact Type
-(Person / Organization)
+Get/Create Tag
    │
    ▼
-Builder Creates Contact
+ContactTagService
    │
    ▼
-Builder Calls Factory
+ContactValidationHandler
    │
    ▼
-Factory Creates
-Person / Organization
+TagValidationHandler
    │
    ▼
-Store Contact in ArrayList
+ApplyTagHandler
    │
    ▼
-Display Success Message
+Tag Applied Successfully
+   │
+   ▼
+Display Contact Tags
 ```
 
 ---
@@ -183,38 +172,25 @@ Display Success Message
 # Sample Output
 
 ```text
-===== Create Contact =====
+New Tag Created : Work
 
-Enter Name:
-John
+Tag Applied Successfully.
 
-Enter Phone:
-9876543210
+Applied Tags
 
-Enter Email:
-john@gmail.com
-
-1. Person
-2. Organization
-
-1
-
-Contact Created Successfully.
+[Work]
 ```
 
 ---
 
 # Learning Outcomes
 
-After completing UC4, you will understand:
+After completing UC12, you will understand:
 
-* Contact creation workflow
-* Encapsulation
-* Abstraction
-* Inheritance
-* Polymorphism
-* Builder Pattern
-* Factory Pattern
-* Method Chaining
-* Centralized object creation
-* Managing collections using ArrayList
+* Chain of Responsibility Pattern
+* Request processing using handlers
+* Validation pipeline design
+* Abstract classes and inheritance
+* Runtime polymorphism
+* Separation of responsibilities
+* Extensible application architecture

@@ -1,5 +1,9 @@
 package com.mycontacts.uc4;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mycontacts.uc11.Tag;
 import com.mycontacts.uc6.contactMemento;
 
 public abstract class Contact {
@@ -47,6 +51,15 @@ public abstract class Contact {
         this.email = email;
     }
 
+    private List<Tag> tags = new ArrayList<>();
+
+    public void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    public List<Tag> getTags() {
+        return tags;
+    }
     @Override
     public String toString() {
 
