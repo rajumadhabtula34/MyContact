@@ -29,4 +29,15 @@ public abstract class User {
         return "Name : " + name +
                 "\nEmail : " + email;
     }
+
+	public void setName(String newName) {
+		// TODO Auto-generated method stub
+		this.name=newName;
+		
+	}
+
+	public void setEmail(String newEmail) {
+		// TODO Auto-generated method stub
+		this.email=newEmail;
+	}
 }
