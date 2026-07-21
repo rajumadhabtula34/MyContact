@@ -1,211 +1,148 @@
-# UC2 – User Authentication
+# UC4 – Create Contact
 
 ## Objective
 
-Implement secure user authentication for the MyContacts App.
+Implement the **Create Contact** feature for the MyContacts App.
 
-A registered user can log in using their **email** and **password**. The entered password is hashed using **SHA-256** and compared with the stored hashed password. If both hashes match, the user is successfully authenticated and a session is created.
+A logged-in user can create contacts by providing details such as name, phone number, email, and contact type. Depending on the selected type, the application creates either a **Person** or an **Organization** contact. Contact creation is implemented using the **Builder Pattern** and **Factory Pattern** to promote flexibility and maintainability.
 
 ---
 
 # Features
 
-* User Login
-* Email-based Authentication
-* Password Verification
-* SHA-256 Password Hashing
-* Session Management
-* Authentication Status
+* Create a new contact
+* Support Person contacts
+* Support Organization contacts
+* Builder-based object creation
+* Factory-based contact instantiation
+* Store contacts using `ArrayList`
 
 ---
 
 # OOP Concepts Used
 
-## Abstraction
+## Encapsulation
 
-Authentication is defined through an interface.
+The `Contact` class encapsulates contact information.
 
 ```java
-public interface Authentication {
-    boolean login(String email, String password);
-}
+private String name;
+private String phone;
+private String email;
 ```
 
-The interface hides the implementation details of the authentication process.
+Access is provided through getters and setters.
+
+---
+
+## Abstraction
+
+`Contact` is declared as an abstract class because a generic contact should not be instantiated directly.
+
+```java
+public abstract class Contact
+```
+
+Only subclasses such as `Person` and `Organization` are created.
+
+---
+
+## Inheritance
+
+`Person` and `Organization` inherit from the `Contact` class.
+
+```text
+            Contact
+           /       \
+      Person   Organization
+```
+
+This avoids duplicate code and allows specialization.
 
 ---
 
 ## Polymorphism
 
-The interface reference stores different authentication implementations.
+A parent reference stores child objects.
 
 ```java
-Authentication auth = new BasicAuthentication();
+Contact contact = ContactFactory.createContact(...);
 ```
 
-In the future, additional authentication methods such as OAuth or Social Login can be introduced without changing the client code.
-
----
-
-## Encapsulation
-
-User credentials and session information are encapsulated inside their respective classes.
-
-Private fields prevent direct modification and improve security.
+The application works with the `Contact` type regardless of the concrete implementation.
 
 ---
 
 # Design Patterns Used
 
-## Strategy Pattern
+## Builder Pattern
 
-Different authentication mechanisms are implemented through the `Authentication` interface.
+The Builder Pattern constructs a contact object step by step.
 
-Example:
-
-```text
-Authentication
-      ▲
-      │
-------------------------
-│                      │
-BasicAuthentication   OAuthAuthentication
+```java
+Contact contact = new ContactBuilder()
+        .setName(name)
+        .setPhone(phone)
+        .setEmail(email)
+        .build(type);
 ```
-
-The client interacts only with the `Authentication` interface, making the authentication algorithm interchangeable.
 
 ### Benefits
 
-* Loose coupling
-* Easy to add new authentication methods
-* Follows the Open/Closed Principle
+* Improves readability
+* Supports optional fields
+* Eliminates large constructors
+* Enables method chaining
 
 ---
 
-## Singleton Pattern
+## Factory Pattern
 
-The `SessionManager` is implemented as a Singleton.
+The Factory Pattern decides which contact object to create.
 
 ```java
-SessionManager session = SessionManager.getInstance();
+Contact contact =
+    ContactFactory.createContact(
+        type,
+        name,
+        phone,
+        email);
 ```
 
-Only one session manager object exists throughout the application.
-
-### Responsibilities
-
-* Store the currently logged-in user
-* Maintain login status
-* Perform logout operations
+The client code does not directly instantiate `Person` or `Organization`.
 
 ### Benefits
 
-* Ensures a single session across the application
-* Prevents multiple session objects
-* Provides global access to the current session
+* Centralizes object creation
+* Eliminates duplicate object creation logic
+* Makes it easy to add new contact types in the future
 
 ---
 
 # Core Java Concepts Used
 
-* Interface
+* Abstract Classes
+* Inheritance
 * Polymorphism
-* Optional
 * ArrayList
-* Exception Handling
-* MessageDigest (SHA-256)
-* Singleton Pattern
-* Strategy Pattern
-
----
-
-# Authentication Flow
-
-```text
-User enters Email
-        │
-        ▼
-User enters Password
-        │
-        ▼
-Hash Password using SHA-256
-        │
-        ▼
-Search User by Email
-        │
-        ▼
-Compare Stored Hash
-        │
-        ▼
-Authentication Successful?
-        │
-    ┌───┴───────────┐
-    │               │
-   Yes             No
-    │               │
-    ▼               ▼
-Create Session   Login Failed
-```
-
----
-
-# Password Verification
-
-The password entered during login is **never compared directly**.
-
-Instead:
-
-1. Read the entered password.
-2. Generate its SHA-256 hash.
-3. Compare the generated hash with the stored hash.
-
-```java
-String enteredHash = PasswordUtil.hashPassword(password);
-
-if(storedHash.equals(enteredHash)){
-    // Login Successful
-}
-```
-
-This ensures that the original password is never stored or exposed.
-
----
-
-# Session Management
-
-After successful authentication:
-
-```text
-Current User
-      │
-      ▼
-SessionManager
-      │
-      ▼
-Logged In
-```
-
-When the user logs out:
-
-```text
-SessionManager
-      │
-      ▼
-Current User = null
-```
+* Scanner
+* Method Chaining
+* Builder Pattern
+* Factory Pattern
 
 ---
 
 # Project Structure
 
 ```text
-com.mycontacts.uc2
+uc4_create_contact/
 │
-├── Authentication.java
-├── BasicAuthentication.java
-├── SessionManager.java
-├── LoginService.java
-├── UserRepository.java
+├── Contact.java
+├── Person.java
+├── Organization.java
+├── ContactBuilder.java
+├── ContactFactory.java
+├── ContactService.java
 └── Main.java
 ```
 
@@ -217,28 +154,28 @@ com.mycontacts.uc2
 Start
    │
    ▼
-Enter Email
+Read Contact Details
+(Name, Phone, Email)
    │
    ▼
-Enter Password
+Choose Contact Type
+(Person / Organization)
    │
    ▼
-Generate SHA-256 Hash
+Builder Creates Contact
    │
    ▼
-Find User by Email
+Builder Calls Factory
    │
    ▼
-Compare Password Hash
+Factory Creates
+Person / Organization
    │
    ▼
-Authentication Strategy
+Store Contact in ArrayList
    │
    ▼
-Create Session
-   │
-   ▼
-Display Login Status
+Display Success Message
 ```
 
 ---
@@ -246,45 +183,38 @@ Display Login Status
 # Sample Output
 
 ```text
-===== User Login =====
+===== Create Contact =====
+
+Enter Name:
+John
+
+Enter Phone:
+9876543210
 
 Enter Email:
-ram@gmail.com
+john@gmail.com
 
-Enter Password:
-hello123
+1. Person
+2. Organization
 
-Login Successful
+1
 
-Welcome Ram
-```
-
-Invalid credentials:
-
-```text
-===== User Login =====
-
-Enter Email:
-ram@gmail.com
-
-Enter Password:
-wrong123
-
-Invalid Email or Password
+Contact Created Successfully.
 ```
 
 ---
 
 # Learning Outcomes
 
-After completing UC2, you will understand:
+After completing UC4, you will understand:
 
-* Authentication Workflow
-* Strategy Pattern
-* Singleton Pattern
-* Interface-based Design
-* Password Hash Verification
-* Session Management
-* Secure Login Process
-* Object-Oriented Authentication Design
-* Separation of Authentication Logic from Client Code
+* Contact creation workflow
+* Encapsulation
+* Abstraction
+* Inheritance
+* Polymorphism
+* Builder Pattern
+* Factory Pattern
+* Method Chaining
+* Centralized object creation
+* Managing collections using ArrayList

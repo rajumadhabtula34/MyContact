@@ -5,7 +5,8 @@ public abstract class User {
     private String name;
     private String email;
     private String password;
-
+    private String phoneNumber;
+   
     public User(String name, String email, String password) {
         this.name = name;
         this.email = email;
@@ -40,4 +41,17 @@ public abstract class User {
 		// TODO Auto-generated method stub
 		this.email=newEmail;
 	}
+
+	public String getPhoneNumber() {
+		return phoneNumber;
+	}
+
+	public void setPhoneNumber(String phoneNumber) {
+		this.phoneNumber = phoneNumber;
+	}
+
+	public void setPassword(String password) {
+		this.password = password;
+	}
+	
 }
