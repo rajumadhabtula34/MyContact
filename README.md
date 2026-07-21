@@ -1,172 +1,211 @@
-# UC1 – User Registration
+# UC2 – User Authentication
 
 ## Objective
 
-Implement the **User Registration** feature for the MyContacts App using Object-Oriented Programming principles and Design Patterns.
+Implement secure user authentication for the MyContacts App.
 
-The user can register as either a **Free User** or a **Premium User** by providing their name, email, and password. The password is securely hashed before being stored.
+A registered user can log in using their **email** and **password**. The entered password is hashed using **SHA-256** and compared with the stored hashed password. If both hashes match, the user is successfully authenticated and a session is created.
 
 ---
 
 # Features
 
-* Register a new user
-* Name validation
-* Email validation using Regular Expressions
-* Password hashing using SHA-256
-* Support for Free User and Premium User
-* Store registered users in memory using `ArrayList`
+* User Login
+* Email-based Authentication
+* Password Verification
+* SHA-256 Password Hashing
+* Session Management
+* Authentication Status
 
 ---
 
 # OOP Concepts Used
 
-## Encapsulation
-
-The `User` class encapsulates user data using private fields.
-
-```java
-private String name;
-private String email;
-private String password;
-```
-
-Data is accessed through getter methods.
-
----
-
 ## Abstraction
 
-`User` is declared as an abstract class because users cannot be created directly.
+Authentication is defined through an interface.
 
 ```java
-public abstract class User
+public interface Authentication {
+    boolean login(String email, String password);
+}
 ```
 
-Only subclasses such as `FreeUser` and `PremiumUser` can be instantiated.
-
----
-
-## Inheritance
-
-`FreeUser` and `PremiumUser` inherit from the `User` class.
-
-```
-          User
-         /    \
- FreeUser   PremiumUser
-```
-
-This promotes code reuse and specialization.
+The interface hides the implementation details of the authentication process.
 
 ---
 
 ## Polymorphism
 
-A parent reference stores child objects.
+The interface reference stores different authentication implementations.
 
 ```java
-User user = new PremiumUser(...);
+Authentication auth = new BasicAuthentication();
 ```
 
-The actual object created depends on the user type selected during registration.
+In the future, additional authentication methods such as OAuth or Social Login can be introduced without changing the client code.
+
+---
+
+## Encapsulation
+
+User credentials and session information are encapsulated inside their respective classes.
+
+Private fields prevent direct modification and improve security.
 
 ---
 
 # Design Patterns Used
 
-## Builder Pattern
+## Strategy Pattern
 
-The Builder Pattern constructs the `User` object step by step.
+Different authentication mechanisms are implemented through the `Authentication` interface.
 
-```java
-User user = new UserBuilder()
-        .setName(name)
-        .setEmail(email)
-        .setPassword(password)
-        .build(type);
+Example:
+
+```text
+Authentication
+      ▲
+      │
+------------------------
+│                      │
+BasicAuthentication   OAuthAuthentication
 ```
+
+The client interacts only with the `Authentication` interface, making the authentication algorithm interchangeable.
 
 ### Benefits
 
-* Improves readability
-* Supports method chaining
-* Avoids constructors with many parameters
-* Allows optional fields to be added easily in the future
+* Loose coupling
+* Easy to add new authentication methods
+* Follows the Open/Closed Principle
 
 ---
 
-## Factory Pattern
+## Singleton Pattern
 
-The Factory Pattern creates the appropriate user object.
+The `SessionManager` is implemented as a Singleton.
 
 ```java
-User user = UserFactory.createUser(type, name, email, password);
+SessionManager session = SessionManager.getInstance();
 ```
 
-Instead of creating objects directly using `new`, the factory decides whether to create a `FreeUser` or `PremiumUser`.
+Only one session manager object exists throughout the application.
+
+### Responsibilities
+
+* Store the currently logged-in user
+* Maintain login status
+* Perform logout operations
 
 ### Benefits
 
-* Centralizes object creation
-* Eliminates duplicate `if-else` logic
-* Makes it easy to add new user types (e.g., `AdminUser`) by modifying only the factory
+* Ensures a single session across the application
+* Prevents multiple session objects
+* Provides global access to the current session
 
 ---
 
 # Core Java Concepts Used
 
-* Abstract Classes
-* Inheritance
+* Interface
 * Polymorphism
+* Optional
 * ArrayList
-* Scanner
-* Regular Expressions
 * Exception Handling
-* Method Chaining
 * MessageDigest (SHA-256)
-* StringBuilder
+* Singleton Pattern
+* Strategy Pattern
 
 ---
 
-# Password Security
+# Authentication Flow
 
-Passwords are **not stored in plain text**.
-
-Example:
-
+```text
+User enters Email
+        │
+        ▼
+User enters Password
+        │
+        ▼
+Hash Password using SHA-256
+        │
+        ▼
+Search User by Email
+        │
+        ▼
+Compare Stored Hash
+        │
+        ▼
+Authentication Successful?
+        │
+    ┌───┴───────────┐
+    │               │
+   Yes             No
+    │               │
+    ▼               ▼
+Create Session   Login Failed
 ```
-Original Password
 
-hello123
+---
+
+# Password Verification
+
+The password entered during login is **never compared directly**.
+
+Instead:
+
+1. Read the entered password.
+2. Generate its SHA-256 hash.
+3. Compare the generated hash with the stored hash.
+
+```java
+String enteredHash = PasswordUtil.hashPassword(password);
+
+if(storedHash.equals(enteredHash)){
+    // Login Successful
+}
 ```
 
-↓
+This ensures that the original password is never stored or exposed.
 
-SHA-256 Hash
+---
 
+# Session Management
+
+After successful authentication:
+
+```text
+Current User
+      │
+      ▼
+SessionManager
+      │
+      ▼
+Logged In
 ```
-872e4e50ce9990d8...
+
+When the user logs out:
+
+```text
+SessionManager
+      │
+      ▼
+Current User = null
 ```
-
-The hexadecimal hash is stored instead of the original password.
-
-During login, the entered password is hashed again and compared with the stored hash.
 
 ---
 
 # Project Structure
 
-```
-com.mycontacts.uc1
+```text
+com.mycontacts.uc2
 │
-├── User.java
-├── FreeUser.java
-├── PremiumUser.java
-├── UserBuilder.java
-├── UserFactory.java
-├── PasswordUtil.java
-├── UserService.java
+├── Authentication.java
+├── BasicAuthentication.java
+├── SessionManager.java
+├── LoginService.java
+├── UserRepository.java
 └── Main.java
 ```
 
@@ -174,52 +213,40 @@ com.mycontacts.uc1
 
 # Program Flow
 
-```
+```text
 Start
    │
    ▼
-Display Registration Menu
+Enter Email
    │
    ▼
-Read User Details
-(Name, Email, Password)
+Enter Password
    │
    ▼
-Validate Input
+Generate SHA-256 Hash
    │
    ▼
-Hash Password using SHA-256
+Find User by Email
    │
    ▼
-Create User using Builder Pattern
+Compare Password Hash
    │
    ▼
-Builder calls Factory
+Authentication Strategy
    │
    ▼
-Factory creates
-FreeUser or PremiumUser
+Create Session
    │
    ▼
-Store User in ArrayList
-   │
-   ▼
-Registration Successful
+Display Login Status
 ```
 
 ---
 
 # Sample Output
 
-```
-===== MyContacts =====
-
-1. Register User
-2. View Users
-3. Exit
-
-Enter Name:
-Ram
+```text
+===== User Login =====
 
 Enter Email:
 ram@gmail.com
@@ -227,28 +254,37 @@ ram@gmail.com
 Enter Password:
 hello123
 
-1. Free User
-2. Premium User
+Login Successful
 
-2
+Welcome Ram
+```
 
-Registration Successful
+Invalid credentials:
+
+```text
+===== User Login =====
+
+Enter Email:
+ram@gmail.com
+
+Enter Password:
+wrong123
+
+Invalid Email or Password
 ```
 
 ---
 
 # Learning Outcomes
 
-After completing UC1, you will understand:
+After completing UC2, you will understand:
 
-* Encapsulation
-* Abstraction
-* Inheritance
-* Polymorphism
-* Builder Pattern
-* Factory Pattern
-* Password Hashing using SHA-256
-* Regular Expression Validation
-* Object Creation using Design Patterns
-* Method Chaining
-* Secure Password Storage
+* Authentication Workflow
+* Strategy Pattern
+* Singleton Pattern
+* Interface-based Design
+* Password Hash Verification
+* Session Management
+* Secure Login Process
+* Object-Oriented Authentication Design
+* Separation of Authentication Logic from Client Code
